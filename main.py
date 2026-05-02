@@ -6,28 +6,22 @@ from huggingface_hub import InferenceClient
 import os
 from dotenv import load_dotenv
 
-# Load environment variables
 load_dotenv()
 
 app = FastAPI()
 
-# Mount static folder for UI
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-# Hugging Face client
 client = InferenceClient(api_key=os.getenv("HF_TOKEN"))
 
-# User message model
 class Message(BaseModel):
     text: str
 
-# Serve UI
 @app.get("/", response_class=HTMLResponse)
 def serve_ui():
     with open("static/index.html", "r", encoding="utf-8") as f:
         return f.read()
 
-# Chat endpoint
 @app.post("/chat")
 def chat(message: Message):
     try:
